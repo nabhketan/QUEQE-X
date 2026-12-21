@@ -116,6 +116,10 @@ def _run_migrations(conn):
 
 def init_db():
     """Create tables if they do not exist and run safe schema migrations."""
+    import os
+    db_dir = os.path.dirname(os.path.abspath(Config.SQLITE_PATH))
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
     conn = sqlite3.connect(Config.SQLITE_PATH)
     conn.row_factory = _dict_factory
     conn.execute("PRAGMA foreign_keys = ON;")

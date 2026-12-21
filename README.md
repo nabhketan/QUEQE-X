@@ -97,3 +97,29 @@ SENDER_EMAIL=queqex@gmail.com
 ```powershell
 pytest -q
 ```
+
+---
+
+## Deploying on Render (via GitHub)
+
+- **Root Directory:** `queqe-x` (if deploying from a monorepo containing `queqe-x/`)
+- **Build Command:**
+  ```bash
+  pip install -r requirements.txt
+  ```
+- **Start Command:**
+  ```bash
+  gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+  ```
+- **Required Environment Variables on Render:**
+  - `QUEQEX_ENV=production`
+  - `QUEQEX_SECRET_KEY=<strong-random-hex-secret>`
+  - `SMTP_HOST=smtp.gmail.com`
+  - `SMTP_PORT=587`
+  - `SMTP_USERNAME=queqex@gmail.com`
+  - `SMTP_PASSWORD=<your-16-char-gmail-app-password>`
+  - `SENDER_EMAIL=queqex@gmail.com`
+  - `QUEQEX_SQLITE_PATH=/var/data/queqe_x.db` *(if using a Render Persistent Disk mounted at `/var/data`)*
+
+> **Database Persistence Note:** Render's default container filesystem is ephemeral—any SQLite file stored in the repo directory will reset on redeploys or service restarts. For production persistence, either attach a **Render Persistent Disk** (`/var/data`) and set `QUEQEX_SQLITE_PATH=/var/data/queqe_x.db`, or migrate `database/db.py` to **Render Managed PostgreSQL** (`psycopg2-binary`).
+
