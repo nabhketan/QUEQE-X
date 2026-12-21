@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+{% block title %}Student Portal – QUEQE X{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/student.css">
+{% endblock %}
+{% block content %}
+<div class="student-shell">
+  <!-- Navbar -->
+  <header class="student-navbar">
+    <div class="nav-brand">
+      <span class="brand-logo-icon" style="width:36px; height:36px; font-size:1rem;">Q</span>
+      <div>
+        <h2>QUEQE X</h2>
+        <div style="font-size:0.68rem; color:#CBD5E1;">Skip the Queue, Not the Food.</div>
+      </div>
+    </div>
+
+    <nav class="nav-links" aria-label="Student Navigation">
+      <button class="nav-tab active" data-view="dashboard" onclick="switchStudentView('dashboard')">
+        <i class="fa-solid fa-house"></i> Dashboard
+      </button>
+      <button class="nav-tab" data-view="menu" onclick="switchStudentView('menu')">
+        <i class="fa-solid fa-utensils"></i> Menu
+      </button>
+      <button class="nav-tab" data-view="tracker" onclick="switchStudentView('tracker')">
+        <i class="fa-solid fa-ticket"></i> Live Tracker
+        <span id="nav-active-badge" class="badge badge-warning" style="display:none; padding:2px 7px; font-size:0.7rem;">0</span>
+      </button>
+      <button class="nav-tab" data-view="history" onclick="switchStudentView('history')">
+        <i class="fa-solid fa-clock-rotate-left"></i> Order History
+      </button>
+      <button class="nav-tab" data-view="profile" onclick="switchStudentView('profile')">
+        <i class="fa-solid fa-user"></i> Profile
+      </button>
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" class="theme-toggle-btn theme-toggle-nav" onclick="toggleTheme()" title="Switch Light/Dark Theme">
+        <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+      </button>
+      <button class="cart-btn" onclick="openCartDrawer()" id="open-cart-btn">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span>Cart</span>
+        <span class="cart-count" id="cart-count-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="student-main">
+    <!-- Global Ready Notification Banner -->
+    <div id="ready-pickup-banner" class="card" style="display:none; background:#DCFCE7; border-color:#16A34A; margin-bottom:20px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <i class="fa-solid fa-bell fa-shake" style="font-size:1.5rem; color:#16A34A;"></i>
+          <div>
+            <div style="font-weight:700; color:#14532D;" id="ready-banner-title">Order Ready for Pickup!</div>
+            <div style="font-size:0.88rem; color:#166534;" id="ready-banner-msg"></div>
+          </div>
+        </div>
+        <button class="btn btn-success btn-sm" onclick="switchStudentView('tracker')">View Token</button>
+      </div>
+    </div>
+
+    <!-- 1. DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="hero-banner">
+        <div>
+          <h1 id="welcome-heading">Welcome back!</h1>
+          <p id="canteen-subtitle">Checking live canteen status...</p>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-accent" style="padding:12px 24px; font-size:1rem;" onclick="switchStudentView('menu')">
+            <i class="fa-solid fa-burger"></i> Order Food
+          </button>
+          <button class="btn btn-outline" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);" onclick="switchStudentView('tracker')">
+            <i class="fa-solid fa-ticket"></i> Track Token
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <div class="stat-icon" style="background:#DCFCE7; color:#16A34A;"><i class="fa-solid fa-store"></i></div>
+          <div>
+            <div class="stat-label">Canteen Status</div>
+            <div class="stat-value" id="dash-canteen-status">--</div>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon" style="background:#DBEAFE; color:#2563EB;"><i class="fa-solid fa-clock"></i></div>
+          <div>
+            <div class="stat-label">Est. Waiting Time</div>
+            <div class="stat-value" id="dash-est-wait">--</div>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon" style="background:#FEF3C7; color:#D97706;"><i class="fa-solid fa-fire-burner"></i></div>
+          <div>
+            <div class="stat-label">Orders Preparing</div>
+            <div class="stat-value" id="dash-preparing-count">--</div>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon" style="background:#F3E8FF; color:#7C3AED;"><i class="fa-solid fa-ticket"></i></div>
+          <div>
+            <div class="stat-label">Your Active Token</div>
+            <div class="stat-value" id="dash-active-token">None</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:20px;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="font-size:1.1rem;">Active Queue Token</h3>
+            <button class="btn btn-outline btn-sm" onclick="switchStudentView('tracker')">Open Live Tracker</button>
+          </div>
+          <div id="dash-active-order-box"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="font-size:1.1rem;">Recent Order History</h3>
+            <button class="btn btn-outline btn-sm" onclick="switchStudentView('history')">View All</button>
+          </div>
+          <div id="dash-recent-orders"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FOOD MENU VIEW -->
+    <section id="view-menu" class="view-section">
+      <div id="menu-closed-alert" class="card" style="display:none; background:#FEE2E2; border-color:#DC2626; margin-bottom:18px; color:#991B1B; font-weight:600;">
+        <i class="fa-solid fa-triangle-exclamation"></i> <span id="menu-closed-text">Canteen is currently closed.</span>
+      </div>
+
+      <div class="menu-toolbar">
+        <div>
+          <h2 style="font-size:1.5rem;">Canteen Menu</h2>
+          <p style="margin:2px 0 0; color:var(--text-muted); font-size:0.9rem;">Freshly prepared campus meals — add items to your cart and skip the line.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <input type="text" id="menu-search" class="form-control" style="width:230px;" placeholder="Search food items..." oninput="loadMenu()">
+          <select id="menu-veg-filter" class="form-control" style="width:145px;" onchange="loadMenu()">
+            <option value="all">All (Veg & Non-Veg)</option>
+            <option value="veg">Veg Only</option>
+            <option value="nonveg">Non-Veg Only</option>
+          </select>
+          <select id="menu-sort" class="form-control" style="width:165px;" onchange="loadMenu()">
+            <option value="default">Sort: Recommended</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="category-pills" id="category-pills">
+        <button class="pill-btn active" data-cat="all" onclick="selectCategory('all', this)">All Items</button>
+      </div>
+
+      <div class="menu-grid" id="menu-grid"></div>
+    </section>
+
+    <!-- 3. LIVE QUEUE TRACKER VIEW -->
+    <section id="view-tracker" class="view-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+        <div>
+          <h2 style="font-size:1.5rem;">Token & Live Queue Tracking</h2>
+          <p style="margin:2px 0 0; color:var(--text-muted); font-size:0.9rem;">Auto-updates in real time as canteen staff prepares your order.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="refreshActiveOrders()">
+          <i class="fa-solid fa-rotate"></i> Refresh Now
+        </button>
+      </div>
+      <div id="tracker-container"></div>
+    </section>
+
+    <!-- 4. ORDER HISTORY VIEW -->
+    <section id="view-history" class="view-section">
+      <h2 style="font-size:1.5rem; margin-bottom:16px;">Order History</h2>
+      <div class="card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Order ID</th>
+                <th>Date & Time</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PROFILE VIEW -->
+    <section id="view-profile" class="view-section">
+      <h2 style="font-size:1.5rem; margin-bottom:18px;">Student Profile</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:20px;">
+        <div class="card">
+          <h3 style="font-size:1.1rem; margin-bottom:14px;">Account Information</h3>
+          <form id="profile-update-form">
+            <div class="form-group">
+              <label class="form-label">Student ID / Roll Number</label>
+              <input type="text" id="prof-sid" class="form-control" disabled>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="prof-name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">College Email</label>
+              <input type="email" id="prof-email" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input type="tel" id="prof-phone" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1.1rem; margin-bottom:14px;">Security & Session</h3>
+          <form id="student-password-form" style="margin-bottom:24px;">
+            <div class="form-group">
+              <label class="form-label">Current Password</label>
+              <input type="password" id="cp-current" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">New Password</label>
+              <input type="password" id="cp-new" class="form-control" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-navy">Update Password</button>
+          </form>
+          <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;">
+          <button class="btn btn-outline" onclick="studentLogout()" style="width:100%; margin-bottom:16px;">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout of QUEQE X
+          </button>
+
+          <div style="border:1px solid var(--error); background:var(--error-bg); border-radius:12px; padding:16px;">
+            <h4 style="color:var(--error); margin-bottom:6px;"><i class="fa-solid fa-triangle-exclamation"></i> Danger Zone</h4>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin:0 0 12px;">
+              Permanently delete your QUEQE X student account and personal profile. This action cannot be undone.
+            </p>
+            <button type="button" class="btn btn-danger" style="width:100%;" onclick="openDeleteAccountModal()">
+              <i class="fa-solid fa-trash-can"></i> Delete My Account
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Cart Drawer -->
+<div class="cart-drawer-backdrop" id="cart-drawer-backdrop" onclick="if(event.target===this) closeCartDrawer()">
+  <aside class="cart-drawer">
+    <div class="cart-drawer-header">
+      <h3 style="font-size:1.15rem;"><i class="fa-solid fa-cart-shopping"></i> Your Cart</h3>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="clearCart()">Clear</button>
+        <button class="btn btn-outline btn-sm" onclick="closeCartDrawer()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="cart-drawer-body" id="cart-drawer-body"></div>
+    <div class="cart-drawer-footer">
+      <div style="display:flex; justify-content:space-between; font-weight:700; font-size:1.05rem; margin-bottom:12px;">
+        <span>Total Amount</span>
+        <span id="cart-total-amount">₹0.00</span>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label" style="font-size:0.8rem;">Payment Option</label>
+        <select id="checkout-payment" class="form-control">
+          <option value="Cash at Canteen">Cash at Canteen</option>
+          <option value="Simulated UPI">Simulated UPI (Instant)</option>
+          <option value="Campus Wallet">Campus Wallet (Simulated)</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <input type="text" id="checkout-notes" class="form-control" placeholder="Cooking notes (optional, e.g. less spicy)">
+      </div>
+      <button class="btn btn-accent" style="width:100%; padding:12px;" id="confirm-order-btn" onclick="placeOrder()">
+        <i class="fa-solid fa-check-circle"></i> Confirm Order & Get Token
+      </button>
+    </div>
+  </aside>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal-backdrop" id="order-detail-modal" onclick="if(event.target===this) closeOrderDetailModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-order-title">Order Details</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeOrderDetailModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="modal-order-body"></div>
+  </div>
+</div>
+
+<!-- Student Delete Account Modal -->
+<div class="modal-backdrop" id="delete-account-modal" onclick="if(event.target===this) closeDeleteAccountModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="color:var(--error);"><i class="fa-solid fa-triangle-exclamation"></i> Delete My Account</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeDeleteAccountModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="info-callout" style="margin-top:0; margin-bottom:16px; border-color:var(--error); background:var(--error-bg); color:var(--text);">
+      <strong>Permanent Action Warning:</strong> Deleting your account permanently removes your personal profile and login credentials. You cannot delete your account if you have an active order in progress.
+    </div>
+
+    <form id="delete-account-form">
+      <div class="form-group" style="display:flex; align-items:flex-start; gap:8px;">
+        <input type="checkbox" id="del-acc-confirm-check" required style="margin-top:4px;">
+        <label for="del-acc-confirm-check" style="font-size:0.88rem; font-weight:600;">
+          I understand that account deletion is permanent and cannot be undone.
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="del-acc-password">Current Password</label>
+        <input type="password" id="del-acc-password" class="form-control" placeholder="Enter your current password" required>
+      </div>
+
+      <button type="button" class="btn btn-outline" style="width:100%; margin-bottom:14px;" id="del-acc-send-otp-btn" onclick="sendStudentDeleteOtp()">
+        <i class="fa-solid fa-paper-plane"></i> Send 6-Digit OTP to Registered Email
+      </button>
+
+      <div id="del-acc-otp-box" style="display:none;">
+        <div class="info-callout" style="margin-top:0; margin-bottom:12px; display:flex; justify-content:space-between;">
+          <span>Expires: <strong id="del-acc-expiry">05:00</strong></span>
+          <span id="del-acc-cd">Resend in 60s</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="del-acc-otp">6-Digit OTP</label>
+          <input type="text" id="del-acc-otp" class="form-control otp-input-box" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="000000" required>
+        </div>
+        <button type="submit" class="btn btn-danger" style="width:100%;" id="del-acc-submit-btn">
+          <i class="fa-solid fa-trash-can"></i> Verify &amp; Permanently Delete Account
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="/static/js/student_app.js"></script>
+{% endblock %}

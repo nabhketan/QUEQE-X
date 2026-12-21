@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Admin & Staff Login – QUEQE X{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div style="position:absolute; top:20px; right:20px;">
+    <button type="button" class="theme-toggle-btn theme-toggle-nav" onclick="toggleTheme()">
+      <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+    </button>
+  </div>
+  <div class="auth-card">
+    <div class="auth-brand" style="margin-bottom:18px;">
+      <span class="brand-logo-icon">Q</span>
+      <div>
+        <h2 style="font-size:1.3rem;">QUEQE X Staff Portal</h2>
+        <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Authorized Canteen Staff &amp; Administrators Only</div>
+      </div>
+    </div>
+
+    <form id="admin-login-form">
+      <div class="form-group">
+        <label class="form-label" for="admin-identifier">Username or Staff Email</label>
+        <input type="text" id="admin-identifier" class="form-control" placeholder="e.g. admin or queqex@gmail.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="admin-password">Password</label>
+        <input type="password" id="admin-password" class="form-control" placeholder="Enter admin password" required>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; font-size:0.85rem;">
+        <a href="/student/login">Student Login</a>
+        <a href="/">Back to Home</a>
+      </div>
+      <button type="submit" class="btn btn-navy" style="width:100%;" id="admin-login-btn">
+        <i class="fa-solid fa-shield-halved"></i> Access Admin Dashboard
+      </button>
+      <div class="info-callout">
+        <i class="fa-solid fa-shield-halved"></i> <strong>Security Notice:</strong> Please change the default administrator password in <em>Account &amp; Security</em> after your first login.
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="/static/js/admin_auth.js"></script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Student Login – QUEQE X{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div style="position:absolute; top:20px; right:20px;">
+    <button type="button" class="theme-toggle-btn theme-toggle-nav" onclick="toggleTheme()">
+      <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+    </button>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-logo-icon">Q</span>
+      <div>
+        <h2 style="font-size:1.35rem;">QUEQE X</h2>
+        <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Skip the Queue, Not the Food.</div>
+      </div>
+    </div>
+
+    <div class="auth-tabs-bar">
+      <button type="button" class="btn btn-sm auth-tab-btn active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+      <button type="button" class="btn btn-sm auth-tab-btn" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="login-form">
+      <div class="form-group">
+        <label class="form-label" for="login-identifier">College Email or Student ID</label>
+        <input type="text" id="login-identifier" class="form-control" placeholder="e.g. aarav@college.edu or STU2026001" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; font-size:0.85rem;">
+        <a href="#" onclick="switchAuthTab('forgot'); return false;">Forgot Password?</a>
+        <a href="/">Back to Home</a>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;" id="login-submit-btn">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+      </button>
+      <div class="info-callout">
+        <strong>Demo Student:</strong> <code>aarav@college.edu</code> / <code>Student@123</code>
+      </div>
+    </form>
+
+    <!-- Register Step 1: Details Form -->
+    <form id="register-form" style="display:none;">
+      <div class="form-group">
+        <label class="form-label" for="reg-name">Full Name</label>
+        <input type="text" id="reg-name" class="form-control" placeholder="e.g. Ananya Verma" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-sid">Student ID / Roll Number</label>
+        <input type="text" id="reg-sid" class="form-control" placeholder="e.g. STU2026015" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-email">College Email Address</label>
+        <input type="email" id="reg-email" class="form-control" placeholder="e.g. ananya@college.edu" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-phone">Phone Number</label>
+        <input type="tel" id="reg-phone" class="form-control" placeholder="e.g. 9876543210" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-password">Password (min 6 characters)</label>
+        <input type="password" id="reg-password" class="form-control" minlength="6" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-confirm-password">Confirm Password</label>
+        <input type="password" id="reg-confirm-password" class="form-control" minlength="6" required>
+      </div>
+      <button type="submit" class="btn btn-accent" style="width:100%;" id="send-otp-btn">
+        <i class="fa-solid fa-paper-plane"></i> Send OTP to Verify Email
+      </button>
+    </form>
+
+    <!-- Register Step 2: OTP Verification Screen -->
+    <form id="otp-verify-form" style="display:none;">
+      <h3 style="font-size:1.1rem; margin-bottom:6px;">Verify Your Email</h3>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:14px;">
+        Enter the 6-digit OTP sent to <strong id="otp-target-email"></strong>.
+      </p>
+
+      <div class="info-callout" style="margin-top:0; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
+        <span><i class="fa-regular fa-clock"></i> Expires in: <strong id="otp-expiry-timer">05:00</strong></span>
+        <span id="otp-cooldown-text">Resend in 60s</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-otp-input">6-Digit OTP</label>
+        <input type="text" id="reg-otp-input" class="form-control otp-input-box" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="000000" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-bottom:10px;" id="verify-otp-btn">
+        <i class="fa-solid fa-circle-check"></i> Verify OTP &amp; Complete Registration
+      </button>
+
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" id="resend-otp-btn" disabled onclick="resendStudentOtp()">
+          <i class="fa-solid fa-rotate-right"></i> Resend OTP
+        </button>
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="backToRegisterDetails()">
+          Edit Details
+        </button>
+      </div>
+    </form>
+
+    <!-- Forgot Password Form -->
+    <form id="forgot-form" style="display:none;">
+      <h3 style="font-size:1.1rem; margin-bottom:6px;">Reset Student Password</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">Verify your registered College Email and Student ID to set a new password.</p>
+      <div class="form-group">
+        <label class="form-label" for="fp-email">College Email</label>
+        <input type="email" id="fp-email" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fp-sid">Student ID / Roll Number</label>
+        <input type="text" id="fp-sid" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fp-new-pw">New Password</label>
+        <input type="password" id="fp-new-pw" class="form-control" minlength="6" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-bottom:10px;">Reset Password</button>
+      <button type="button" class="btn btn-outline" style="width:100%;" onclick="switchAuthTab('login')">Back to Login</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="/static/js/student_auth.js"></script>
+{% endblock %}

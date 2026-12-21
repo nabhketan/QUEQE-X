@@ -1,0 +1,657 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – QUEQE X{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/admin.css">
+{% endblock %}
+{% block content %}
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <div class="sidebar-header">
+      <span class="brand-logo-icon" style="width:36px; height:36px; font-size:1rem;">Q</span>
+      <div>
+        <h2>QUEQE X</h2>
+        <div style="font-size:0.7rem; color:#CBD5E1;">Staff Control Panel</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Admin Navigation">
+      <button class="sidebar-link active" data-sec="dashboard" onclick="switchAdminSection('dashboard')">
+        <i class="fa-solid fa-chart-line"></i> Dashboard
+      </button>
+      <button class="sidebar-link" data-sec="orders" onclick="switchAdminSection('orders')">
+        <i class="fa-solid fa-receipt"></i> Live Orders
+      </button>
+      <button class="sidebar-link" data-sec="queue" onclick="switchAdminSection('queue')">
+        <i class="fa-solid fa-list-ol"></i> Queue Management
+      </button>
+      <button class="sidebar-link" data-sec="menu" onclick="switchAdminSection('menu')">
+        <i class="fa-solid fa-utensils"></i> Menu Management
+      </button>
+      <button class="sidebar-link" data-sec="inventory" onclick="switchAdminSection('inventory')">
+        <i class="fa-solid fa-boxes-stacked"></i> Inventory
+      </button>
+      <button class="sidebar-link" data-sec="analytics" onclick="switchAdminSection('analytics')">
+        <i class="fa-solid fa-chart-pie"></i> Analytics
+      </button>
+      <button class="sidebar-link" data-sec="students" onclick="switchAdminSection('students')">
+        <i class="fa-solid fa-users"></i> Student Management
+      </button>
+      <button class="sidebar-link" data-sec="security" onclick="switchAdminSection('security')">
+        <i class="fa-solid fa-shield-halved"></i> Account &amp; Security
+      </button>
+      <button class="sidebar-link" data-sec="settings" onclick="switchAdminSection('settings')">
+        <i class="fa-solid fa-gear"></i> Settings
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-link" style="color:#FCA5A5;" onclick="adminLogout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="admin-content">
+    <header class="admin-topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="mobile-menu-btn" onclick="document.getElementById('admin-sidebar').classList.toggle('open')">
+          <i class="fa-solid fa-bars"></i> Menu
+        </button>
+        <h3 id="admin-page-title" style="font-size:1.15rem;">Dashboard Overview</h3>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch Light/Dark Theme">
+          <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+        </button>
+        <span id="topbar-canteen-badge" class="badge badge-success">Canteen Open</span>
+        <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;" id="topbar-admin-name">Staff</span>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <!-- Default Password Recommendation Banner -->
+      <div id="default-pw-banner" class="card" style="display:none; background:var(--warning-bg); border-color:var(--warning); margin-bottom:20px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <i class="fa-solid fa-triangle-exclamation" style="font-size:1.3rem; color:var(--warning);"></i>
+            <div>
+              <div style="font-weight:700; color:var(--heading);">Default Administrator Password Active</div>
+              <div style="font-size:0.86rem; color:var(--text-muted);">For security, please change your default password in <strong>Admin Account &amp; Security</strong>.</div>
+            </div>
+          </div>
+          <button class="btn btn-accent btn-sm" onclick="switchAdminSection('security')">Go to Account &amp; Security</button>
+        </div>
+      </div>
+      <!-- 1. DASHBOARD -->
+      <section id="sec-dashboard" class="admin-section active">
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="stat-label">Total Orders Today</div>
+            <div class="stat-value" id="kpi-total-today">0</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Pending Orders</div>
+            <div class="stat-value" style="color:var(--blue);" id="kpi-pending">0</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Being Prepared</div>
+            <div class="stat-value" style="color:var(--warning);" id="kpi-preparing">0</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Completed Today</div>
+            <div class="stat-value" style="color:var(--success);" id="kpi-completed">0</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Avg. Prep Time</div>
+            <div class="stat-value" id="kpi-avg-prep">0m</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Current Queue Length</div>
+            <div class="stat-value" style="color:var(--navy);" id="kpi-queue-len">0</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Total Sales Today</div>
+            <div class="stat-value" style="color:var(--success);" id="kpi-sales-today">₹0.00</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <h4 style="margin-bottom:12px;">Orders Per Hour (Today)</h4>
+            <div class="chart-canvas-wrap"><canvas id="chart-hourly"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <h4 style="margin-bottom:12px;">Daily Order & Revenue Trends</h4>
+            <div class="chart-canvas-wrap"><canvas id="chart-daily"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <h4 style="margin-bottom:12px;">Most Popular Food Items</h4>
+            <div class="chart-canvas-wrap"><canvas id="chart-popular"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LIVE ORDERS -->
+      <section id="sec-orders" class="admin-section">
+        <div class="filter-bar">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;" id="order-status-filters">
+            <button class="pill-btn active" onclick="filterOrders('all', this)">All</button>
+            <button class="pill-btn" onclick="filterOrders('Pending', this)">Pending</button>
+            <button class="pill-btn" onclick="filterOrders('Preparing', this)">Preparing</button>
+            <button class="pill-btn" onclick="filterOrders('Ready for Pickup', this)">Ready</button>
+            <button class="pill-btn" onclick="filterOrders('Completed', this)">Completed</button>
+            <button class="pill-btn" onclick="filterOrders('Cancelled', this)">Cancelled</button>
+          </div>
+          <input type="text" id="order-search-input" class="form-control" style="width:260px;" placeholder="Search token, order ID, student..." oninput="loadAdminOrders()">
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Token</th>
+                  <th>Order ID</th>
+                  <th>Student</th>
+                  <th>Items</th>
+                  <th>Time</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-orders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. QUEUE MANAGEMENT -->
+      <section id="sec-queue" class="admin-section">
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="stat-label">Active Queue</div>
+            <div class="stat-value" id="qm-active-count">0</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Pending Orders</div>
+            <div class="stat-value" id="qm-pending-count">0</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Preparing Orders</div>
+            <div class="stat-value" id="qm-preparing-count">0</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Est. Wait (New Order)</div>
+            <div class="stat-value" id="qm-est-wait">0 mins</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <h4 style="margin-bottom:14px;">Canteen & Queue Controls</h4>
+          <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end;">
+            <button class="btn btn-success" id="btn-toggle-open" onclick="toggleCanteenOpen()">Toggle Open/Closed</button>
+            <button class="btn btn-accent" id="btn-toggle-pause" onclick="toggleCanteenPause()">Pause New Orders</button>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Avg Prep Time (mins)</label>
+              <input type="number" id="qm-avg-prep" class="form-control" style="width:140px;" min="1" max="120">
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Active Counters</label>
+              <input type="number" id="qm-counters" class="form-control" style="width:120px;" min="1" max="20">
+            </div>
+            <button class="btn btn-primary" onclick="saveQueueParams()">Apply Estimation Config</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4 style="margin-bottom:14px;">Current Active Queue</h4>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Token</th>
+                  <th>Student</th>
+                  <th>Items</th>
+                  <th>Status</th>
+                  <th>Est. Wait</th>
+                </tr>
+              </thead>
+              <tbody id="admin-queue-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. MENU MANAGEMENT -->
+      <section id="sec-menu" class="admin-section">
+        <div class="filter-bar">
+          <h3 style="font-size:1.25rem;">Food Menu Items</h3>
+          <button class="btn btn-primary" onclick="openMenuModal()">
+            <i class="fa-solid fa-plus"></i> Add Food Item
+          </button>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Type</th>
+                  <th>Availability</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-menu-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. INVENTORY -->
+      <section id="sec-inventory" class="admin-section">
+        <div class="filter-bar">
+          <h3 style="font-size:1.25rem;">Inventory & Stock Levels</h3>
+          <button class="btn btn-primary" onclick="openInventoryModal()">
+            <i class="fa-solid fa-plus"></i> Add Inventory Item
+          </button>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item Name</th>
+                  <th>Quantity</th>
+                  <th>Low Stock Alert</th>
+                  <th>Status</th>
+                  <th>Linked Menu Items</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-inventory-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ANALYTICS -->
+      <section id="sec-analytics" class="admin-section">
+        <div class="filter-bar">
+          <h3 style="font-size:1.25rem;">Analytics & Reports</h3>
+          <select id="analytics-range" class="form-control" style="width:180px;" onchange="loadAnalytics()">
+            <option value="today">Today</option>
+            <option value="week" selected>Last 7 Days</option>
+            <option value="month">Last 30 Days</option>
+            <option value="all">All Time</option>
+          </select>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card"><div class="stat-label">Total Orders</div><div class="stat-value" id="an-total-orders">0</div></div>
+          <div class="card"><div class="stat-label">Total Revenue</div><div class="stat-value" style="color:var(--success);" id="an-revenue">₹0.00</div></div>
+          <div class="card"><div class="stat-label">Avg. Prep Time</div><div class="stat-value" id="an-avg-prep">0m</div></div>
+          <div class="card"><div class="stat-label">Cancellations</div><div class="stat-value" style="color:var(--error);" id="an-cancelled">0 (0%)</div></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <h4 style="margin-bottom:12px;">Revenue & Orders Trend</h4>
+            <div class="chart-canvas-wrap"><canvas id="an-chart-trend"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <h4 style="margin-bottom:12px;">Peak Ordering Hours</h4>
+            <div class="chart-canvas-wrap"><canvas id="an-chart-hours"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <h4 style="margin-bottom:12px;">Order Status Breakdown</h4>
+            <div class="chart-canvas-wrap"><canvas id="an-chart-status"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. STUDENT MANAGEMENT -->
+      <section id="sec-students" class="admin-section">
+        <div class="filter-bar">
+          <h3 style="font-size:1.25rem;">Registered Students</h3>
+          <input type="text" id="student-search-input" class="form-control" style="width:260px;" placeholder="Search name, ID, or email..." oninput="loadAdminStudents()">
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Orders</th>
+                  <th>Total Spent</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-students-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. ADMIN ACCOUNT & SECURITY -->
+      <section id="sec-security" class="admin-section">
+        <div style="margin-bottom:18px;">
+          <h3 style="font-size:1.25rem;">Admin Account &amp; Security</h3>
+          <p style="margin:4px 0 0; color:var(--text-muted); font-size:0.9rem;">
+            Sensitive credential changes require 6-digit OTP verification sent to your verified email: <strong id="sec-admin-email">--</strong>
+          </p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:20px; margin-bottom:24px;">
+          <!-- A. Change Admin Username -->
+          <div class="card">
+            <h4 style="margin-bottom:12px;"><i class="fa-solid fa-user-pen"></i> Change Admin Username</h4>
+            <div class="info-callout" style="margin-top:0; margin-bottom:14px;">
+              Current Username: <strong id="sec-current-username">--</strong>
+            </div>
+            <form id="sec-username-form">
+              <div class="form-group">
+                <label class="form-label" for="sec-new-username">New Username</label>
+                <input type="text" id="sec-new-username" class="form-control" minlength="3" placeholder="Enter new username" required>
+              </div>
+              <button type="button" class="btn btn-outline" style="width:100%; margin-bottom:14px;" id="sec-user-send-otp-btn" onclick="sendAdminSecurityOtp('change_username')">
+                <i class="fa-solid fa-paper-plane"></i> Send OTP to Registered Email
+              </button>
+
+              <div id="sec-user-otp-box" style="display:none;">
+                <div class="info-callout" style="margin-top:0; margin-bottom:12px; display:flex; justify-content:space-between;">
+                  <span>Expires: <strong id="sec-user-expiry">05:00</strong></span>
+                  <span id="sec-user-cd">Resend in 60s</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="sec-user-otp">6-Digit OTP</label>
+                  <input type="text" id="sec-user-otp" class="form-control otp-input-box" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="000000" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;" id="sec-user-verify-btn">
+                  <i class="fa-solid fa-circle-check"></i> Verify OTP &amp; Update Username
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- B. Change Admin Password -->
+          <div class="card">
+            <h4 style="margin-bottom:12px;"><i class="fa-solid fa-key"></i> Change Admin Password</h4>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0; margin-bottom:14px;">
+              You will be signed out after updating your password and required to log in again.
+            </p>
+            <form id="sec-password-form">
+              <div class="form-group">
+                <label class="form-label" for="sec-new-pw">New Password (min 6 chars)</label>
+                <input type="password" id="sec-new-pw" class="form-control" minlength="6" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="sec-confirm-pw">Confirm New Password</label>
+                <input type="password" id="sec-confirm-pw" class="form-control" minlength="6" required>
+              </div>
+              <button type="button" class="btn btn-outline" style="width:100%; margin-bottom:14px;" id="sec-pw-send-otp-btn" onclick="sendAdminSecurityOtp('change_password')">
+                <i class="fa-solid fa-paper-plane"></i> Send OTP to Registered Email
+              </button>
+
+              <div id="sec-pw-otp-box" style="display:none;">
+                <div class="info-callout" style="margin-top:0; margin-bottom:12px; display:flex; justify-content:space-between;">
+                  <span>Expires: <strong id="sec-pw-expiry">05:00</strong></span>
+                  <span id="sec-pw-cd">Resend in 60s</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="sec-pw-otp">6-Digit OTP</label>
+                  <input type="text" id="sec-pw-otp" class="form-control otp-input-box" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="000000" required>
+                </div>
+                <button type="submit" class="btn btn-navy" style="width:100%;" id="sec-pw-verify-btn">
+                  <i class="fa-solid fa-shield-check"></i> Verify OTP &amp; Update Password
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4 style="margin-bottom:14px;"><i class="fa-solid fa-clock-rotate-left"></i> Security Audit Log</h4>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Action</th>
+                  <th>Details</th>
+                  <th>IP</th>
+                </tr>
+              </thead>
+              <tbody id="sec-audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. SETTINGS -->
+      <section id="sec-settings" class="admin-section">
+        <h3 style="font-size:1.25rem; margin-bottom:18px;">Canteen &amp; Admin Settings</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:20px;">
+          <div class="card">
+            <h4 style="margin-bottom:14px;">Canteen Configuration</h4>
+            <form id="canteen-settings-form">
+              <div class="form-group">
+                <label class="form-label">Canteen Name</label>
+                <input type="text" id="set-canteen-name" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Operating Hours</label>
+                <input type="text" id="set-hours" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Avg Preparation Time (mins)</label>
+                <input type="number" id="set-prep" class="form-control" min="1" max="120" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Active Preparation Counters</label>
+                <input type="number" id="set-counters" class="form-control" min="1" max="20" required>
+              </div>
+              <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" id="set-notify" checked>
+                <label for="set-notify" style="font-size:0.9rem; font-weight:600;">Notify students when order is Ready for Pickup</label>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Canteen Settings</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h4 style="margin-bottom:14px;">Admin Display Profile</h4>
+            <form id="admin-profile-form" style="margin-bottom:20px;">
+              <div class="form-group">
+                <label class="form-label">Admin Display Name</label>
+                <input type="text" id="set-admin-name" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Registered Email (Locked)</label>
+                <input type="email" id="set-admin-email" class="form-control" disabled>
+              </div>
+              <button type="submit" class="btn btn-navy">Update Display Name</button>
+            </form>
+            <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+              To change your admin username or password with OTP verification, use Account &amp; Security.
+            </p>
+            <button type="button" class="btn btn-outline" onclick="switchAdminSection('security')">
+              <i class="fa-solid fa-shield-halved"></i> Open Account &amp; Security
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Menu Item Modal -->
+<div class="modal-backdrop" id="menu-modal" onclick="if(event.target===this) closeMenuModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="menu-modal-title">Add Food Item</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeMenuModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="menu-item-form">
+      <input type="hidden" id="m-id">
+      <div class="form-group">
+        <label class="form-label">Food Name</label>
+        <input type="text" id="m-name" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select id="m-category" class="form-control" required></select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="form-group">
+          <label class="form-label">Price (₹)</label>
+          <input type="number" step="0.5" min="1" id="m-price" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prep Time (mins)</label>
+          <input type="number" min="1" id="m-prep" class="form-control" value="5" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea id="m-desc" class="form-control" rows="2"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Linked Inventory Item (optional)</label>
+        <select id="m-inventory" class="form-control"><option value="">-- None --</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Upload Image (optional)</label>
+        <input type="file" id="m-image" class="form-control" accept="image/*">
+      </div>
+      <div style="display:flex; gap:18px; margin-bottom:16px;">
+        <label style="display:flex; align-items:center; gap:6px; font-weight:600; font-size:0.9rem;">
+          <input type="checkbox" id="m-veg" checked> Vegetarian
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; font-weight:600; font-size:0.9rem;">
+          <input type="checkbox" id="m-avail" checked> Available
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Save Food Item</button>
+    </form>
+  </div>
+</div>
+
+<!-- Inventory Modal -->
+<div class="modal-backdrop" id="inventory-modal" onclick="if(event.target===this) closeInventoryModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="inv-modal-title">Add Inventory Item</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeInventoryModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="inventory-form">
+      <input type="hidden" id="inv-id">
+      <div class="form-group">
+        <label class="form-label">Item Name</label>
+        <input type="text" id="inv-name" class="form-control" required>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Quantity</label>
+          <input type="number" min="0" id="inv-qty" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Unit</label>
+          <input type="text" id="inv-unit" class="form-control" value="pcs" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Low Alert</label>
+          <input type="number" min="0" id="inv-thresh" class="form-control" value="10" required>
+        </div>
+      </div>
+      <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="inv-oos">
+        <label for="inv-oos" style="font-weight:600; font-size:0.9rem;">Mark Out of Stock</label>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Save Inventory</button>
+    </form>
+  </div>
+</div>
+
+<!-- Student Orders Modal -->
+<div class="modal-backdrop" id="student-orders-modal" onclick="if(event.target===this) closeStudentOrdersModal()">
+  <div class="modal-box" style="max-width:660px;">
+    <div class="modal-header">
+      <h3 id="stu-modal-title">Student Order History</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeStudentOrdersModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="stu-modal-body"></div>
+  </div>
+</div>
+
+<!-- Student Profile Modal -->
+<div class="modal-backdrop" id="student-profile-modal" onclick="if(event.target===this) closeStudentProfileModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="stu-prof-title">Student Profile</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeStudentProfileModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="stu-prof-body"></div>
+  </div>
+</div>
+
+<!-- Admin Delete Student Modal (OTP Verified) -->
+<div class="modal-backdrop" id="admin-delete-student-modal" onclick="if(event.target===this) closeAdminDeleteStudentModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="color:var(--error);"><i class="fa-solid fa-user-xmark"></i> Delete Student Account</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeAdminDeleteStudentModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="info-callout" style="margin-top:0; margin-bottom:14px; border-color:var(--error); background:var(--error-bg); color:var(--text);">
+      <div><strong>Target Student:</strong> <span id="adm-del-stu-name">--</span> (<code id="adm-del-stu-roll">--</code>)</div>
+      <div style="font-size:0.82rem; margin-top:6px;">
+        Deleting this account permanently removes personal profile and login credentials while preserving order and financial analytics.
+      </div>
+    </div>
+
+    <form id="admin-delete-student-form">
+      <input type="hidden" id="adm-del-stu-id">
+      <div class="form-group" style="display:flex; align-items:flex-start; gap:8px;">
+        <input type="checkbox" id="adm-del-confirm-check" required style="margin-top:4px;">
+        <label for="adm-del-confirm-check" style="font-size:0.88rem; font-weight:600;">
+          I confirm permanent deletion of this student account.
+        </label>
+      </div>
+
+      <button type="button" class="btn btn-outline" style="width:100%; margin-bottom:14px;" id="adm-del-send-otp-btn" onclick="sendAdminDeleteStudentOtp()">
+        <i class="fa-solid fa-paper-plane"></i> Send 6-Digit OTP to Admin Email
+      </button>
+
+      <div id="adm-del-otp-box" style="display:none;">
+        <div class="info-callout" style="margin-top:0; margin-bottom:12px; display:flex; justify-content:space-between;">
+          <span>Expires: <strong id="adm-del-expiry">05:00</strong></span>
+          <span id="adm-del-cd">Resend in 60s</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="adm-del-otp">6-Digit Admin OTP</label>
+          <input type="text" id="adm-del-otp" class="form-control otp-input-box" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="000000" required>
+        </div>
+        <button type="submit" class="btn btn-danger" style="width:100%;" id="adm-del-submit-btn">
+          <i class="fa-solid fa-trash-can"></i> Verify OTP &amp; Delete Student Account
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/static/js/admin_app.js"></script>
+{% endblock %}

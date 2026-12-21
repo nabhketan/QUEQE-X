@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}QUEQE X – Skip the Queue, Not the Food.{% endblock %}
+{% block content %}
+<div class="auth-wrapper" style="flex-direction:column; gap:28px;">
+  <div style="position:absolute; top:20px; right:20px;">
+    <button type="button" class="theme-toggle-btn theme-toggle-nav" onclick="toggleTheme()">
+      <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+    </button>
+  </div>
+  <div style="text-align:center; color:#fff; max-width:680px;">
+    <div style="display:inline-flex; align-items:center; gap:12px; margin-bottom:14px;">
+      <span class="brand-logo-icon" style="width:52px; height:52px; font-size:1.5rem;">Q</span>
+      <span class="brand-font" style="font-size:2.3rem; font-weight:800; color:#fff; letter-spacing:0.5px;">QUEQE X</span>
+    </div>
+    <p style="font-size:1.25rem; font-weight:600; color:#FCA311; margin:0 0 8px;">Skip the Queue, Not the Food.</p>
+    <p style="color:#CBD5E1; margin:0;">Smart Canteen Queue Management System — order ahead, receive a live queue token, and pick up your meal when it's ready.</p>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:22px; width:100%; max-width:740px;">
+    <div class="card card-hover" style="padding:28px; display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div class="stat-icon" style="background:#DBEAFE; color:#2563EB; margin-bottom:16px;">
+          <i class="fa-solid fa-user-graduate"></i>
+        </div>
+        <h2 style="font-size:1.35rem; margin-bottom:8px;">Student Portal</h2>
+        <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:22px;">
+          Browse the live canteen menu, place orders, get a unique queue token, and track preparation status in real time.
+        </p>
+      </div>
+      <a href="/student/login" class="btn btn-primary" style="width:100%;">
+        <i class="fa-solid fa-right-to-bracket"></i> Open Student Portal
+      </a>
+    </div>
+
+    <div class="card card-hover" style="padding:28px; display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div class="stat-icon" style="background:#FEF3C7; color:#D97706; margin-bottom:16px;">
+          <i class="fa-solid fa-kitchen-set"></i>
+        </div>
+        <h2 style="font-size:1.35rem; margin-bottom:8px;">Staff & Admin Portal</h2>
+        <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:22px;">
+          Manage live incoming orders, control queue flow, update menu & inventory, and monitor canteen analytics.
+        </p>
+      </div>
+      <a href="/admin/login" class="btn btn-navy" style="width:100%;">
+        <i class="fa-solid fa-shield-halved"></i> Open Admin Dashboard
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

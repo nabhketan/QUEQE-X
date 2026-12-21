@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE4E6"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" rx="18" fill="url(#g)"/>
+  <circle cx="200" cy="112" r="56" fill="#E11D48" opacity="0.15"/>
+  <circle cx="200" cy="112" r="40" fill="#E11D48" opacity="0.25"/>
+  <path d="M182 108c0-10 8-18 18-18s18 8 18 18h-36zm-6 8h48c0 13-11 24-24 24s-24-11-24-24z" fill="#E11D48"/>
+  <text x="200" y="205" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#14213D">Chicken Biryani</text>
+</svg>
